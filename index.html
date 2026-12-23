@@ -297,7 +297,7 @@ de:{cart:'Cart',eye:SG+' Night Drift Club · Est. auf dem Parkplatz',tag:'Kein G
  plugS:'Zum Bier trinken auf der Terrasse. Boxy Tee, 100 % gekämmte Baumwolle.',goth:'Nur für die Hübschen. Oversized Tee im Vintage-Look, 100 % Baumwolle.',
  t13b:'Nostalgiacore Midnight Club. Boxy Tee, 100 % gekämmte Baumwolle.',rotary:'Für Leute mit psychischen Problemen. Boxy Tee, 100 % Baumwolle.',
  back:'← Zurück zum Cart',fMail:'E-Mail',fFirst:'Vorname',fLast:'Nachname',fStreet:'Strasse und Nr.',fZip:'PLZ',fCity:'Ort',fLand:'Land',ch:'Schweiz',shipping:'Versand',
- payInfo:'Bezahlt wird mit TWINT. Nach der Bestellung schicken wir dir die Zahlungsangaben per E-Mail. Versendet wird nach Zahlungseingang.',order:'Verbindlich bestellen',wait:'Moment …',
+ payInfo:'Bezahlt wird mit TWINT. Nach der Bestellung schicken wir dir die Zahlungsangaben per E-Mail. Versendet wird nach Zahlungseingang.',order:'Verbindlich bestellen',wait:'Moment …',waking:'Der Shop wacht gerade auf. Das kann ein bis drei Minuten dauern, bitte offen lassen.',
  doneH:'Bestellung',doneB:'Danke! Deine Bestellung ist bei uns. Die TWINT-Angaben kommen per E-Mail.',shopErr:'Das hat nicht geklappt, es wurde nichts bestellt. Versuch es nochmal.',
  unsure:'Die Verbindung ist abgebrochen. Klick nochmal auf Bestellen, es entsteht keine doppelte Bestellung.',
  hot:'Beliebt',prevImg:'Vorheriges Bild',nextImg:'Nächstes Bild',pic:'Bild',etsy:'Auf Etsy ansehen ↗'},
@@ -312,7 +312,7 @@ en:{cart:'Cart',eye:SG+' Night Drift Club · Est. in the parking lot',tag:'No gr
  plugS:'For drinking beers on a terrace. Boxy tee, 100% combed cotton.',goth:'Only for the handsome guys. Vintage-style oversized tee, 100% cotton.',
  t13b:'Nostalgiacore midnight club. Boxy tee, 100% combed cotton.',rotary:'For people with psychological problems. Boxy tee, 100% cotton.',
  back:'← Back to cart',fMail:'Email',fFirst:'First name',fLast:'Last name',fStreet:'Street and no.',fZip:'Postcode',fCity:'City',fLand:'Country',ch:'Switzerland',shipping:'Shipping',
- payInfo:'You pay with TWINT. After you order, we email you the payment details. We ship once the payment has arrived.',order:'Place order',wait:'One moment …',
+ payInfo:'You pay with TWINT. After you order, we email you the payment details. We ship once the payment has arrived.',order:'Place order',wait:'One moment …',waking:'The shop is waking up. This can take one to three minutes, please keep this open.',
  doneH:'Order',doneB:'Thanks! We’ve got your order. The TWINT details will follow by email.',shopErr:'That didn’t work and nothing was ordered. Please try again.',
  unsure:'The connection dropped. Press order again, it won’t create a second order.',
  hot:'Popular',prevImg:'Previous image',nextImg:'Next image',pic:'Image',etsy:'View on Etsy ↗'},
@@ -327,7 +327,7 @@ fr:{cart:'Panier',eye:SG+' Night Drift Club · Né sur le parking',tag:'Pas de g
  plugS:'Pour boire des bières en terrasse. T-shirt boxy, 100 % coton peigné.',goth:'Réservé aux beaux gosses. T-shirt oversize style vintage, 100 % coton.',
  t13b:'Nostalgiacore midnight club. T-shirt boxy, 100 % coton peigné.',rotary:'Pour les gens avec des problèmes psychologiques. T-shirt boxy, 100 % coton.',
  back:'← Retour au panier',fMail:'E-mail',fFirst:'Prénom',fLast:'Nom',fStreet:'Rue et n°',fZip:'NPA',fCity:'Localité',fLand:'Pays',ch:'Suisse',shipping:'Livraison',
- payInfo:'Le paiement se fait par TWINT. Après la commande, on t’envoie les infos de paiement par e-mail. L’envoi part dès réception du paiement.',order:'Commander',wait:'Un instant …',
+ payInfo:'Le paiement se fait par TWINT. Après la commande, on t’envoie les infos de paiement par e-mail. L’envoi part dès réception du paiement.',order:'Commander',wait:'Un instant …',waking:'La boutique se réveille. Ça peut prendre une à trois minutes, laisse la page ouverte.',
  doneH:'Commande',doneB:'Merci ! Ta commande est bien arrivée. Les infos TWINT suivent par e-mail.',shopErr:'Ça n’a pas marché, rien n’a été commandé. Réessaie.',
  unsure:'La connexion a été coupée. Clique encore sur commander, ça ne créera pas de doublon.',
  hot:'Populaire',prevImg:'Image précédente',nextImg:'Image suivante',pic:'Image',etsy:'Voir sur Etsy ↗'}
@@ -390,7 +390,7 @@ function renderGrid(){
 }
 
 /* ---------- cart ---------- */
-let cart=[], step='cart', placed=null; // step: cart → form → done
+let cart=[], step='cart', placed=null, working=false; // step: cart → form → done
 function say(k){$('note').hidden=!k;$('note').innerHTML=k?t(k):''}
 function renderCart(){
   const form=step==='form', sum=cart.reduce((a,l)=>a+l.p*l.q,0);
@@ -404,9 +404,10 @@ function renderCart(){
   $('lines').hidden=form; $('addr').hidden=!form; $('ship').hidden=!form;
   $('shipCost').textContent=form?fmt(remote.shipping_total):'';
   $('total').textContent=fmt(form?remote.total:sum);
-  $('checkout').textContent=t(form?'order':'checkout');
-  $('checkout').disabled=!cart.length;
-  say();
+  $('checkout').textContent=t(working?'wait':form?'order':'checkout');
+  $('checkout').disabled=working||!cart.length;
+  $('back').disabled=working||!!(form&&remote.sent);
+  if(!working) say();
 }
 grid.addEventListener('click',e=>{
   const b=e.target.closest('.add'); if(!b) return;
@@ -433,6 +434,16 @@ async function api(path,body){
   if(!r.ok) throw Object.assign(new Error(`${path}: ${r.status}`),{status:r.status});
   return r.json();
 }
+// Gratis-Hosting schläft ohne Besuch ein: bis zu 3 Minuten lang immer wieder anklopfen
+let ready=null;
+function wake(){
+  const start=Date.now();
+  const knock=()=>loadShop().catch(async e=>{
+    if(e.status<500||Date.now()-start>180000) throw e;
+    await new Promise(r=>setTimeout(r,4000)); return knock();
+  });
+  return ready??=knock().catch(e=>{ready=null; throw e});
+}
 // Preise und Varianten kommen aus Medusa, damit Karte und Rechnung gleich sind
 async function loadShop(){
   region=(await api('regions')).regions[0];
@@ -443,10 +454,12 @@ async function loadShop(){
   renderGrid(); if(step==='cart') renderCart();
 }
 async function openForm(){
-  if(!region) await loadShop();
+  await wake();
+  const before=JSON.stringify(cart);
   const c=(await api('carts',{region_id:region.id,items:cart.map(l=>({variant_id:variants[`NKT-${l.id}-${l.s}`].id,quantity:l.q})),shipping_address:{country_code:'ch'}})).cart;
   const {shipping_options:[ship]}=await api('shipping-options?cart_id='+c.id);
   remote=(await api(`carts/${c.id}/shipping-methods`,{option_id:ship.id})).cart;
+  if(JSON.stringify(cart)!==before) return openForm(); // in der Zwischenzeit geändert
   step='form'; renderCart(); $('addr').elements.email.focus();
 }
 async function placeOrder(){
@@ -463,11 +476,12 @@ async function placeOrder(){
   placed=r.order.display_id; cart=[]; step='done'; $('addr').reset(); renderCart();
 }
 async function busy(job){
-  const b=$('checkout'); if(b.disabled) return;
-  b.disabled=$('back').disabled=true; b.textContent=t('wait'); say();
+  if(working||!cart.length) return;
+  working=true; say(); renderCart();
+  const slow=setTimeout(()=>say('waking'),3000);
   let err=null;
   try{await job()}catch(e){console.error(e); if(e.status<500&&remote) remote.sent=false; err=remote&&remote.sent&&step==='form'?'unsure':'shopErr'}
-  $('back').disabled=!!(remote&&remote.sent&&step==='form'); renderCart(); if(err) say(err);
+  clearTimeout(slow); working=false; renderCart(); if(err) say(err);
 }
 $('checkout').onclick=()=>{
   if(!SHOP.url) say('note');
@@ -487,7 +501,7 @@ function setLang(l){
 }
 document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(b)setLang(b.dataset.l)});
 setLang(lang);
-if(SHOP.url) loadShop().catch(e=>console.error(e));
+if(SHOP.url) wake().catch(e=>console.error(e));
 
 /* ---------- three.js ---------- */
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;

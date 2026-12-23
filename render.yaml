@@ -1,0 +1,39 @@
+# Render Blueprint: Medusa auf dem Gratis-Plan, die Datenbank liegt bei Neon.
+# Anleitung: backend/README.md, Abschnitt "Live schalten"
+services:
+  - type: web
+    name: nokturn-shop
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    # Gratis gibt es weder Shell noch Pre-Deploy, darum läuft die Einrichtung im Build
+    buildCommand: npm ci --include=dev && node apps/backend/scripts/release.mjs
+    # Speichergrenze, damit Medusa in die 512 MB passt
+    startCommand: cd apps/backend/.medusa/server && NODE_OPTIONS="--max-old-space-size=256 --max-semi-space-size=2" exec node ../../../../node_modules/@medusajs/cli/cli.js start
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - backend/**
+        - render.yaml
+      ignoredPaths:
+        - backend/README.md
+    envVars:
+      - key: NODE_VERSION
+        value: 24.18.1
+      - key: STORE_CORS
+        value: https://yingsiulau.github.io
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECRET
+        generateValue: true
+      - key: AUTH_MFA_ENCRYPTION_KEY
+        generateValue: true
+      # Fragt Render beim Anlegen ab
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
