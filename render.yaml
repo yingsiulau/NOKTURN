@@ -24,6 +24,8 @@ services:
         value: 24.18.1
       - key: STORE_CORS
         value: https://yingsiulau.github.io
+      - key: STOREFRONT_URL
+        value: https://yingsiulau.github.io/NOKTURN
       - key: JWT_SECRET
         generateValue: true
       - key: COOKIE_SECRET
@@ -36,4 +38,11 @@ services:
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD
+        sync: false
+      # Bestellbestätigung per E-Mail, siehe backend/README.md
+      - key: BREVO_API_KEY
+        sync: false
+      - key: SHOP_EMAIL
+        sync: false
+      - key: TWINT_NUMBER
         sync: false

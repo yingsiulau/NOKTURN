@@ -11,6 +11,24 @@ const databaseUrl = process.env.DATABASE_URL ?? ""
 const isLocal = /@(localhost|127\.0\.0\.1)[:/]/.test(databaseUrl)
 const ssl = !isLocal || /sslmode=(require|verify)/.test(databaseUrl)
 
+// Without these two, orders still work but nobody gets a confirmation email
+const { BREVO_API_KEY, SHOP_EMAIL } = process.env
+const emailProviders =
+  BREVO_API_KEY && SHOP_EMAIL
+    ? [
+        {
+          resolve: "./src/modules/brevo",
+          id: "brevo",
+          options: {
+            channels: ["email"],
+            api_key: BREVO_API_KEY,
+            from: SHOP_EMAIL,
+            from_name: "Nokturn",
+          },
+        },
+      ]
+    : []
+
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
@@ -26,5 +44,20 @@ module.exports = defineConfig({
       jwtSecret: process.env.JWT_SECRET,
       cookieSecret: process.env.COOKIE_SECRET,
     }
-  }
+  },
+  modules: [
+    {
+      resolve: "@medusajs/medusa/notification",
+      options: {
+        providers: [
+          {
+            resolve: "@medusajs/medusa/notification-local",
+            id: "local",
+            options: { channels: ["feed"] },
+          },
+          ...emailProviders,
+        ],
+      },
+    },
+  ],
 })

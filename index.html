@@ -299,7 +299,7 @@ de:{cart:'Cart',eye:SG+' Night Drift Club · Est. auf dem Parkplatz',tag:'Kein G
  t13b:'Nostalgiacore Midnight Club. Boxy Tee, 100 % gekämmte Baumwolle.',rotary:'Für Leute mit psychischen Problemen. Boxy Tee, 100 % Baumwolle.',
  back:'← Zurück zum Cart',fMail:'E-Mail',fFirst:'Vorname',fLast:'Nachname',fStreet:'Strasse und Nr.',fZip:'PLZ',fCity:'Ort',fLand:'Land',ch:'Schweiz',shipping:'Versand',
  payInfo:'Bezahlt wird mit TWINT. Nach der Bestellung schicken wir dir die Zahlungsangaben per E-Mail. Versendet wird nach Zahlungseingang.',terms:'Mit der Bestellung akzeptierst du die <a href="rechtliches.html#agb" target="_blank">AGB</a>. Wie wir deine Daten verwenden, steht im <a href="rechtliches.html#datenschutz" target="_blank">Datenschutz</a>.',order:'Verbindlich bestellen',wait:'Moment …',waking:'Der Shop wacht gerade auf. Das kann ein bis drei Minuten dauern, bitte offen lassen.',
- doneH:'Bestellung',doneB:'Danke! Deine Bestellung ist bei uns. Die TWINT-Angaben kommen per E-Mail.',shopErr:'Das hat nicht geklappt, es wurde nichts bestellt. Versuch es nochmal.',
+ doneH:'Bestellung',doneB:'Danke! Deine Bestellung ist bei uns. Die Bestätigung kommt per E-Mail, schau auch im Spam nach.',shopErr:'Das hat nicht geklappt, es wurde nichts bestellt. Versuch es nochmal.',
  unsure:'Die Verbindung ist abgebrochen. Klick nochmal auf Bestellen, es entsteht keine doppelte Bestellung.',
  hot:'Beliebt',prevImg:'Vorheriges Bild',nextImg:'Nächstes Bild',pic:'Bild',etsy:'Auf Etsy ansehen ↗'},
 en:{cart:'Cart',eye:SG+' Night Drift Club · Est. in the parking lot',tag:'No grip. No plan. <em>Just smoke</em> and chrome at 3 a.m.',toDrop:'Shop the drop',
@@ -314,7 +314,7 @@ en:{cart:'Cart',eye:SG+' Night Drift Club · Est. in the parking lot',tag:'No gr
  t13b:'Nostalgiacore midnight club. Boxy tee, 100% combed cotton.',rotary:'For people with psychological problems. Boxy tee, 100% cotton.',
  back:'← Back to cart',fMail:'Email',fFirst:'First name',fLast:'Last name',fStreet:'Street and no.',fZip:'Postcode',fCity:'City',fLand:'Country',ch:'Switzerland',shipping:'Shipping',
  payInfo:'You pay with TWINT. After you order, we email you the payment details. We ship once the payment has arrived.',terms:'By ordering you accept our <a href="rechtliches.html#agb" target="_blank">terms</a>. How we use your data is explained in the <a href="rechtliches.html#datenschutz" target="_blank">privacy policy</a> (both in German).',order:'Place order',wait:'One moment …',waking:'The shop is waking up. This can take one to three minutes, please keep this open.',
- doneH:'Order',doneB:'Thanks! We’ve got your order. The TWINT details will follow by email.',shopErr:'That didn’t work and nothing was ordered. Please try again.',
+ doneH:'Order',doneB:'Thanks! We’ve got your order. The confirmation is on its way by email, please check your spam folder too.',shopErr:'That didn’t work and nothing was ordered. Please try again.',
  unsure:'The connection dropped. Press order again, it won’t create a second order.',
  hot:'Popular',prevImg:'Previous image',nextImg:'Next image',pic:'Image',etsy:'View on Etsy ↗'},
 fr:{cart:'Panier',eye:SG+' Night Drift Club · Né sur le parking',tag:'Pas de grip. Pas de plan. <em>Que de la fumée</em> et du chrome à 3 h du matin.',toDrop:'Voir le drop',
@@ -329,7 +329,7 @@ fr:{cart:'Panier',eye:SG+' Night Drift Club · Né sur le parking',tag:'Pas de g
  t13b:'Nostalgiacore midnight club. T-shirt boxy, 100 % coton peigné.',rotary:'Pour les gens avec des problèmes psychologiques. T-shirt boxy, 100 % coton.',
  back:'← Retour au panier',fMail:'E-mail',fFirst:'Prénom',fLast:'Nom',fStreet:'Rue et n°',fZip:'NPA',fCity:'Localité',fLand:'Pays',ch:'Suisse',shipping:'Livraison',
  payInfo:'Le paiement se fait par TWINT. Après la commande, on t’envoie les infos de paiement par e-mail. L’envoi part dès réception du paiement.',terms:'En commandant, tu acceptes les <a href="rechtliches.html#agb" target="_blank">CGV</a>. L’utilisation de tes données est expliquée sous <a href="rechtliches.html#datenschutz" target="_blank">Confidentialité</a> (en allemand).',order:'Commander',wait:'Un instant …',waking:'La boutique se réveille. Ça peut prendre une à trois minutes, laisse la page ouverte.',
- doneH:'Commande',doneB:'Merci ! Ta commande est bien arrivée. Les infos TWINT suivent par e-mail.',shopErr:'Ça n’a pas marché, rien n’a été commandé. Réessaie.',
+ doneH:'Commande',doneB:'Merci ! Ta commande est bien arrivée. La confirmation arrive par e-mail, regarde aussi dans tes spams.',shopErr:'Ça n’a pas marché, rien n’a été commandé. Réessaie.',
  unsure:'La connexion a été coupée. Clique encore sur commander, ça ne créera pas de doublon.',
  hot:'Populaire',prevImg:'Image précédente',nextImg:'Image suivante',pic:'Image',etsy:'Voir sur Etsy ↗'}
 };
@@ -457,7 +457,7 @@ async function loadShop(){
 async function openForm(){
   await wake();
   const before=JSON.stringify(cart);
-  const c=(await api('carts',{region_id:region.id,items:cart.map(l=>({variant_id:variants[`NKT-${l.id}-${l.s}`].id,quantity:l.q})),shipping_address:{country_code:'ch'}})).cart;
+  const c=(await api('carts',{region_id:region.id,items:cart.map(l=>({variant_id:variants[`NKT-${l.id}-${l.s}`].id,quantity:l.q})),shipping_address:{country_code:'ch'},metadata:{lang}})).cart;
   const {shipping_options:[ship]}=await api('shipping-options?cart_id='+c.id);
   remote=(await api(`carts/${c.id}/shipping-methods`,{option_id:ship.id})).cart;
   if(JSON.stringify(cart)!==before) return openForm(); // in der Zwischenzeit geändert
