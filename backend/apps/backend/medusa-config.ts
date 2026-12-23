@@ -5,11 +5,20 @@ loadEnv(process.env.NODE_ENV || 'development', process.cwd())
 // Render sets RENDER_EXTERNAL_URL; the admin is served from that same address
 const adminUrl = process.env.RENDER_EXTERNAL_URL
 
+// Medusa's migrations ignore sslmode in the URL, so encryption is set here.
+// The server certificate is verified.
+const databaseUrl = process.env.DATABASE_URL ?? ""
+const isLocal = /@(localhost|127\.0\.0\.1)[:/]/.test(databaseUrl)
+const ssl = !isLocal || /sslmode=(require|verify)/.test(databaseUrl)
+
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
     // Drop idle connections, so a serverless database such as Neon can sleep
-    databaseDriverOptions: { pool: { min: 0, max: 8, idleTimeoutMillis: 30000 } },
+    databaseDriverOptions: {
+      connection: { ssl: ssl && { rejectUnauthorized: true } },
+      pool: { min: 0, max: 8, idleTimeoutMillis: 30000 },
+    },
     http: {
       storeCors: process.env.STORE_CORS!,
       adminCors: (process.env.ADMIN_CORS ?? adminUrl)!,

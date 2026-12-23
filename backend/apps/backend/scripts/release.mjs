@@ -27,7 +27,8 @@ const medusa = (...args) => {
 medusa("build")
 medusa("db:migrate")
 
-const client = new pg.Client({ connectionString: DATABASE_URL })
+const isLocal = /@(localhost|127\.0\.0\.1)[:/]/.test(DATABASE_URL)
+const client = new pg.Client({ connectionString: DATABASE_URL, ssl: !isLocal })
 await client.connect()
 const { rowCount } = await client.query('SELECT 1 FROM "user" LIMIT 1')
 await client.end()
