@@ -1,8 +1,10 @@
 # NOKTURN
 
-Night Drift Club – statische Seiten.
+Night Drift Club – Webshop und Felgen-Konfigurator.
 
 - `index.html` – Website mit Drop-Shop, Garage Rules und 3D-Felge (three.js)
 - `Nokturn Wheel Lab.html` – Felgen-Konfigurator in 3D mit Reglern, Presets und Code-Export
+- `shop-config.js` – Adresse des Shop-Backends; solange sie leer ist, verweist die Kasse auf Etsy
+- `backend/` – Medusa für Bestellungen und Zahlungen, siehe [backend/README.md](backend/README.md)
 
-Einfach im Browser öffnen, kein Build nötig.
+Die Seiten brauchen keinen Build, einfach im Browser öffnen.

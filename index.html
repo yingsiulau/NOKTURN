@@ -149,13 +149,21 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 .x{background:none;border:1px solid var(--scar);color:var(--chrome);font-family:var(--f-data);padding:6px 10px;cursor:pointer}
 .lines{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding-block:14px}
 .line{display:grid;grid-template-columns:1fr auto;gap:4px 10px;border-bottom:1px solid var(--scar);padding-bottom:10px}
-.line .n{font-family:var(--f-goth);font-size:22px;line-height:1.1}
+.lines .n{font-family:var(--f-goth);font-size:22px;line-height:1.1}
 .line .m{font-family:var(--f-data);font-size:11px;color:var(--ash)}
 .line .p{font-family:var(--f-data);font-variant-numeric:tabular-nums;text-align:right}
 .qty{display:flex;gap:6px;align-items:center;font-family:var(--f-data);font-size:12px}
 .qty button{background:none;border:1px solid var(--scar);color:var(--chrome);width:26px;height:26px;cursor:pointer}
 .empty{color:var(--ash);font-size:15px}
 .tot{display:flex;justify-content:space-between;font-family:var(--f-data);font-size:16px;padding-block:12px;border-top:1px dashed var(--scar);font-variant-numeric:tabular-nums}
+.ship{display:flex;justify-content:space-between;font-family:var(--f-data);font-size:12px;color:var(--ash);padding-block:10px}
+.addr{flex:1;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start;padding-block:14px}
+.addr label{display:flex;flex-direction:column;gap:5px;min-width:0;font-family:var(--f-data);font-size:11px;letter-spacing:.08em;color:var(--ash)}
+.addr .wide{grid-column:1/-1}
+.addr input,.addr select{width:100%;font-family:var(--f-zine);font-size:16px;letter-spacing:0;background:var(--ink);color:var(--chrome);border:1px solid var(--scar);border-radius:0;padding:9px 10px}
+.addr p{margin:0;font-size:14px;color:var(--ash)}
+.back{background:none;border:0;padding:0;color:var(--peep);font-family:var(--f-data);font-size:12px;text-align:left;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
 .note{font-family:var(--f-data);font-size:12px;color:var(--peep);margin:8px 0 0}
 
 @media (prefers-reduced-motion:reduce){.tape-in{animation:none}.item{transform:none!important}}
@@ -248,12 +256,25 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 <aside class="drawer" id="drawer" hidden aria-label="Warenkorb">
   <div class="dh"><h2 class="chrome-text" data-t="cart"></h2><button class="x" id="closeCart" type="button" data-t="close"></button></div>
   <div class="lines" id="lines"></div>
+  <form class="addr" id="addr" hidden>
+    <button class="back wide" id="back" type="button" data-t="back"></button>
+    <label class="wide"><span data-t="fMail"></span><input name="email" type="email" autocomplete="email" required></label>
+    <label><span data-t="fFirst"></span><input name="first_name" autocomplete="given-name" required></label>
+    <label><span data-t="fLast"></span><input name="last_name" autocomplete="family-name" required></label>
+    <label class="wide"><span data-t="fStreet"></span><input name="address_1" autocomplete="address-line1" required></label>
+    <label><span data-t="fZip"></span><input name="postal_code" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label>
+    <label><span data-t="fCity"></span><input name="city" autocomplete="address-level2" required></label>
+    <label class="wide"><span data-t="fLand"></span><select name="country_code" autocomplete="country"><option value="ch" data-t="ch"></option><option value="li">Liechtenstein</option></select></label>
+    <p class="wide" data-t="payInfo"></p>
+  </form>
+  <div class="ship" id="ship" hidden><span data-t="shipping"></span><span id="shipCost"></span></div>
   <div class="tot"><span>Total</span><span id="total">CHF 0.00</span></div>
   <button class="btn" id="checkout" type="button" data-t="checkout"></button>
-  <p class="note" id="note" hidden data-t="note"></p>
+  <p class="note" id="note" role="status" hidden></p>
 </aside>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="shop-config.js"></script>
 <script>
 /* ---------- Sigil ---------- */
 const SG='<i class="sg" aria-hidden="true"></i>';
@@ -275,6 +296,10 @@ de:{cart:'Cart',eye:SG+' Night Drift Club · Est. auf dem Parkplatz',tag:'Kein G
  plugH:'Damit kannst du dich auf dem Boden wälzen und problemlos den Ölstand checken. Oversized Tee im Vintage-Look, 100 % Baumwolle.',
  plugS:'Zum Bier trinken auf der Terrasse. Boxy Tee, 100 % gekämmte Baumwolle.',goth:'Nur für die Hübschen. Oversized Tee im Vintage-Look, 100 % Baumwolle.',
  t13b:'Nostalgiacore Midnight Club. Boxy Tee, 100 % gekämmte Baumwolle.',rotary:'Für Leute mit psychischen Problemen. Boxy Tee, 100 % Baumwolle.',
+ back:'← Zurück zum Cart',fMail:'E-Mail',fFirst:'Vorname',fLast:'Nachname',fStreet:'Strasse und Nr.',fZip:'PLZ',fCity:'Ort',fLand:'Land',ch:'Schweiz',shipping:'Versand',
+ payInfo:'Bezahlt wird mit TWINT. Nach der Bestellung schicken wir dir die Zahlungsangaben per E-Mail. Versendet wird nach Zahlungseingang.',order:'Verbindlich bestellen',wait:'Moment …',
+ doneH:'Bestellung',doneB:'Danke! Deine Bestellung ist bei uns. Die TWINT-Angaben kommen per E-Mail.',shopErr:'Das hat nicht geklappt, es wurde nichts bestellt. Versuch es nochmal.',
+ unsure:'Die Verbindung ist abgebrochen. Klick nochmal auf Bestellen, es entsteht keine doppelte Bestellung.',
  hot:'Beliebt',prevImg:'Vorheriges Bild',nextImg:'Nächstes Bild',pic:'Bild',etsy:'Auf Etsy ansehen ↗'},
 en:{cart:'Cart',eye:SG+' Night Drift Club · Est. in the parking lot',tag:'No grip. No plan. <em>Just smoke</em> and chrome at 3 a.m.',toDrop:'Shop the drop',
  dropSub:'Made to order · Prices in CHF',rulesSub:'Read. Ignored. Obeyed.',
@@ -286,6 +311,10 @@ en:{cart:'Cart',eye:SG+' Night Drift Club · Est. in the parking lot',tag:'No gr
  plugH:'Roll around on the floor and check your oil level, no problem. Vintage-style oversized tee, 100% cotton.',
  plugS:'For drinking beers on a terrace. Boxy tee, 100% combed cotton.',goth:'Only for the handsome guys. Vintage-style oversized tee, 100% cotton.',
  t13b:'Nostalgiacore midnight club. Boxy tee, 100% combed cotton.',rotary:'For people with psychological problems. Boxy tee, 100% cotton.',
+ back:'← Back to cart',fMail:'Email',fFirst:'First name',fLast:'Last name',fStreet:'Street and no.',fZip:'Postcode',fCity:'City',fLand:'Country',ch:'Switzerland',shipping:'Shipping',
+ payInfo:'You pay with TWINT. After you order, we email you the payment details. We ship once the payment has arrived.',order:'Place order',wait:'One moment …',
+ doneH:'Order',doneB:'Thanks! We’ve got your order. The TWINT details will follow by email.',shopErr:'That didn’t work and nothing was ordered. Please try again.',
+ unsure:'The connection dropped. Press order again, it won’t create a second order.',
  hot:'Popular',prevImg:'Previous image',nextImg:'Next image',pic:'Image',etsy:'View on Etsy ↗'},
 fr:{cart:'Panier',eye:SG+' Night Drift Club · Né sur le parking',tag:'Pas de grip. Pas de plan. <em>Que de la fumée</em> et du chrome à 3 h du matin.',toDrop:'Voir le drop',
  dropSub:'Fabriqué à la commande · Prix en CHF',rulesSub:'Lues. Ignorées. Respectées.',
@@ -297,6 +326,10 @@ fr:{cart:'Panier',eye:SG+' Night Drift Club · Né sur le parking',tag:'Pas de g
  plugH:'Avec lui, tu peux te rouler par terre et vérifier ton niveau d’huile sans souci. T-shirt oversize style vintage, 100 % coton.',
  plugS:'Pour boire des bières en terrasse. T-shirt boxy, 100 % coton peigné.',goth:'Réservé aux beaux gosses. T-shirt oversize style vintage, 100 % coton.',
  t13b:'Nostalgiacore midnight club. T-shirt boxy, 100 % coton peigné.',rotary:'Pour les gens avec des problèmes psychologiques. T-shirt boxy, 100 % coton.',
+ back:'← Retour au panier',fMail:'E-mail',fFirst:'Prénom',fLast:'Nom',fStreet:'Rue et n°',fZip:'NPA',fCity:'Localité',fLand:'Pays',ch:'Suisse',shipping:'Livraison',
+ payInfo:'Le paiement se fait par TWINT. Après la commande, on t’envoie les infos de paiement par e-mail. L’envoi part dès réception du paiement.',order:'Commander',wait:'Un instant …',
+ doneH:'Commande',doneB:'Merci ! Ta commande est bien arrivée. Les infos TWINT suivent par e-mail.',shopErr:'Ça n’a pas marché, rien n’a été commandé. Réessaie.',
+ unsure:'La connexion a été coupée. Clique encore sur commander, ça ne créera pas de doublon.',
  hot:'Populaire',prevImg:'Image précédente',nextImg:'Image suivante',pic:'Image',etsy:'Voir sur Etsy ↗'}
 };
 let lang='de';
@@ -357,24 +390,30 @@ function renderGrid(){
 }
 
 /* ---------- cart ---------- */
-let cart=[];
+let cart=[], step='cart', placed=null; // step: cart → form → done
+function say(k){$('note').hidden=!k;$('note').innerHTML=k?t(k):''}
 function renderCart(){
+  const form=step==='form', sum=cart.reduce((a,l)=>a+l.p*l.q,0);
   $('count').textContent=cart.reduce((a,l)=>a+l.q,0);
   $('lines').innerHTML=cart.length?cart.map((l,i)=>`
     <div class="line">
       <div><div class="n">${l.n}</div><div class="m">${t(l.s)}</div></div>
       <div class="p">${fmt(l.p*l.q)}</div>
       <div class="qty"><button data-i="${i}" data-d="-1" type="button" aria-label="${t('less')}">−</button><span>${l.q}</span><button data-i="${i}" data-d="1" type="button" aria-label="${t('more')}">+</button></div>
-    </div>`).join(''):`<p class="empty">${t('empty')}</p>`;
-  $('total').textContent=fmt(cart.reduce((a,l)=>a+l.p*l.q,0));
-  $('note').hidden=true;
+    </div>`).join(''):step==='done'?`<div class="n">${t('doneH')} #${placed}</div><p class="empty">${t('doneB')}</p>`:`<p class="empty">${t('empty')}</p>`;
+  $('lines').hidden=form; $('addr').hidden=!form; $('ship').hidden=!form;
+  $('shipCost').textContent=form?fmt(remote.shipping_total):'';
+  $('total').textContent=fmt(form?remote.total:sum);
+  $('checkout').textContent=t(form?'order':'checkout');
+  $('checkout').disabled=!cart.length;
+  say();
 }
 grid.addEventListener('click',e=>{
   const b=e.target.closest('.add'); if(!b) return;
   const x=P.find(p=>p.id===b.dataset.id), s=$('sz-'+x.id).value;
   const ex=cart.find(l=>l.id===x.id&&l.s===s);
   ex?ex.q++:cart.push({id:x.id,n:x.n,p:x.p,s,q:1});
-  renderCart();
+  step='cart'; renderCart();
   b.innerHTML=t('added'); b.classList.add('done');
   setTimeout(()=>{b.textContent=t('add');b.classList.remove('done')},1200);
 });
@@ -385,7 +424,58 @@ $('lines').addEventListener('click',e=>{
 const openC=o=>{$('drawer').hidden=!o;$('veil').hidden=!o;if(o)$('closeCart').focus()};
 $('openCart').onclick=()=>openC(true); $('closeCart').onclick=()=>openC(false); $('veil').onclick=()=>openC(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openC(false)});
-$('checkout').onclick=()=>{$('note').hidden=false};
+
+/* ---------- Bestellung über Medusa ---------- */
+const SHOP=window.NOKTURN_SHOP||{};
+let region=null, variants={}, remote=null; // remote: Warenkorb in Medusa, sobald die Kasse offen ist
+async function api(path,body){
+  const r=await fetch(SHOP.url+'/store/'+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','x-publishable-api-key':SHOP.key},body:body&&JSON.stringify(body)});
+  if(!r.ok) throw Object.assign(new Error(`${path}: ${r.status}`),{status:r.status});
+  return r.json();
+}
+// Preise und Varianten kommen aus Medusa, damit Karte und Rechnung gleich sind
+async function loadShop(){
+  region=(await api('regions')).regions[0];
+  const {products}=await api(`products?limit=100&region_id=${region.id}&fields=*variants,*variants.calculated_price`);
+  products.flatMap(p=>p.variants).forEach(v=>variants[v.sku]={id:v.id,p:v.calculated_price.calculated_amount});
+  P.forEach(x=>{const v=variants[`NKT-${x.id}-${x.s[0]}`];if(v)x.p=v.p});
+  cart.forEach(l=>l.p=P.find(x=>x.id===l.id).p);
+  renderGrid(); if(step==='cart') renderCart();
+}
+async function openForm(){
+  if(!region) await loadShop();
+  const c=(await api('carts',{region_id:region.id,items:cart.map(l=>({variant_id:variants[`NKT-${l.id}-${l.s}`].id,quantity:l.q})),shipping_address:{country_code:'ch'}})).cart;
+  const {shipping_options:[ship]}=await api('shipping-options?cart_id='+c.id);
+  remote=(await api(`carts/${c.id}/shipping-methods`,{option_id:ship.id})).cart;
+  step='form'; renderCart(); $('addr').elements.email.focus();
+}
+async function placeOrder(){
+  const {email,...address}=Object.fromEntries(new FormData($('addr')));
+  if(!remote.sent){
+    await api('carts/'+remote.id,{email,shipping_address:address,billing_address:address});
+    const pc=(await api('payment-collections',{cart_id:remote.id})).payment_collection;
+    await api(`payment-collections/${pc.id}/payment-sessions`,{provider_id:'pp_system_default'});
+  }
+  // Ab hier kann die Bestellung angekommen sein, auch wenn die Antwort fehlt. Derselbe Cart ergibt nie zwei Bestellungen.
+  remote.sent=true;
+  const r=await api(`carts/${remote.id}/complete`,{});
+  if(r.type!=='order'){remote.sent=false; throw new Error('complete: '+r.type)}
+  placed=r.order.display_id; cart=[]; step='done'; $('addr').reset(); renderCart();
+}
+async function busy(job){
+  const b=$('checkout'); if(b.disabled) return;
+  b.disabled=$('back').disabled=true; b.textContent=t('wait'); say();
+  let err=null;
+  try{await job()}catch(e){console.error(e); if(e.status<500&&remote) remote.sent=false; err=remote&&remote.sent&&step==='form'?'unsure':'shopErr'}
+  $('back').disabled=!!(remote&&remote.sent&&step==='form'); renderCart(); if(err) say(err);
+}
+$('checkout').onclick=()=>{
+  if(!SHOP.url) say('note');
+  else if(step==='form') $('addr').requestSubmit();
+  else busy(openForm);
+};
+$('addr').onsubmit=e=>{e.preventDefault();busy(placeOrder)};
+$('back').onclick=()=>{step='cart';renderCart()};
 
 /* ---------- Sprache ---------- */
 function setLang(l){
@@ -397,6 +487,7 @@ function setLang(l){
 }
 document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(b)setLang(b.dataset.l)});
 setLang(lang);
+if(SHOP.url) loadShop().catch(e=>console.error(e));
 
 /* ---------- three.js ---------- */
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
